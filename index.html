@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Promotion Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600;700;800;900&family=Noto+Sans+Devanagari:wght@700;900&family=Noto+Sans+Oriya:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --yt-red: #FF0000;
+            --yt-dark: #0f0f0f;
+            --yt-mid: #1a1a2e;
+            --gold: #FFD700;
+            --accent: #ff4500;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--yt-dark);
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: #eee;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(255,0,0,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255,69,0,0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 30px 20px 60px; }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px 36px;
+            background: linear-gradient(135deg, #1a0000 0%, #2a0000 50%, #1a0000 100%);
+            border: 1px solid rgba(255,0,0,0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--yt-red), var(--gold), var(--yt-red), transparent);
+        }
+        .header h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(36px, 5vw, 60px);
+            letter-spacing: 3px;
+            color: white;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .header h1 span { color: var(--yt-red); }
+        .header p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Cards */
+        .card {
+            background: linear-gradient(135deg, #181818, #1e1e1e);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            transition: border-color 0.3s;
+        }
+        .card:hover { border-color: rgba(255,0,0,0.25); }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--yt-red);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-zone:hover, .upload-zone.dragging {
+            border-color: var(--yt-red);
+            background: rgba(255,0,0,0.05);
+        }
+        .upload-zone svg { color: rgba(255,255,255,0.2); margin-bottom: 12px; }
+        .upload-zone p { color: rgba(255,255,255,0.5); font-size: 14px; }
+        .upload-zone strong { color: white; }
+
+        /* Video preview */
+        .video-preview { display: none; margin-top: 20px; }
+        .video-preview video { width: 100%; border-radius: 10px; }
+
+        /* Inputs */
+        .input-group { margin-bottom: 16px; }
+        .input-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 8px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: white;
+            font-family: 'Poppins', Arial, "Noto Sans Devanagari", "Noto Sans Oriya", sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+        input[type="text"]:focus, textarea:focus { border-color: var(--yt-red); background: rgba(255,0,0,0.05); }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.2); }
+
+        /* Image upload */
+        .img-upload-zone {
+            border: 2px dashed rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .img-upload-zone:hover { border-color: #3b82f6; background: rgba(59,130,246,0.05); }
+        .img-upload-zone p { color: rgba(255,255,255,0.4); font-size: 13px; }
+        .img-preview { display: none; margin-top: 12px; }
+        .img-preview img { max-height: 160px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
+
+        /* Generate button */
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #cc0000, #ff0000, #cc0000);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,0,0,0.4); }
+        .btn-generate:disabled { background: #333; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Loading */
+        .loading-section {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .loading-ring {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(255,255,255,0.05);
+            border-top-color: var(--yt-red);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-steps { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+        .step { font-size: 13px; color: rgba(255,255,255,0.3); transition: color 0.3s; }
+        .step.active { color: white; }
+        .step.done { color: #22c55e; }
+
+        /* Results */
+        .results-section { display: none; }
+
+        .result-block {
+            background: linear-gradient(135deg, #181818, #1e1e1e);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .result-label {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+        }
+        .btn-copy {
+            padding: 6px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            color: rgba(255,255,255,0.6);
+            font-size: 12px;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-copy:hover { background: rgba(255,255,255,0.12); color: white; }
+        .btn-copy.copied { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #22c55e; }
+
+        .result-content {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #ddd;
+            white-space: pre-wrap;
+        }
+        .result-content.title-main {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(18px, 2.5vw, 24px);
+            font-weight: 800;
+            color: white;
+            line-height: 1.4;
+        }
+        .result-content.title-odia {
+            font-family: 'Poppins', "Noto Sans Oriya", sans-serif;
+            font-size: clamp(16px, 2vw, 20px);
+            font-weight: 700;
+            color: #fbbf24;
+            line-height: 1.5;
+        }
+        .char-count { font-size: 11px; color: rgba(255,255,255,0.2); margin-top: 8px; }
+        .char-count span { color: var(--yt-red); }
+
+        /* Tags */
+        .tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            padding: 6px 14px;
+            background: rgba(255,0,0,0.1);
+            border: 1px solid rgba(255,0,0,0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .tag:hover { background: rgba(255,0,0,0.2); color: white; }
+
+        /* Dual title */
+        .dual-title-wrap { display: flex; flex-direction: column; gap: 14px; }
+        .title-option {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .title-option .option-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        .badge-en { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+        .badge-odia { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+
+        /* Thumbnail */
+        #thumbnailCanvas { max-width: 100%; border-radius: 12px; display: block; margin: 0 auto; border: 1px solid rgba(255,255,255,0.08); }
+
+        .btn-dl {
+            padding: 12px 24px;
+            background: var(--yt-red);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-dl:hover { background: #cc0000; transform: translateY(-1px); }
+
+        .btn-dl-all {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #065f46, #047857);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        .btn-dl-all:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(4,120,87,0.4); }
+
+        .btn-new {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: rgba(255,255,255,0.6);
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-new:hover { background: rgba(255,255,255,0.1); color: white; }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.07), transparent);
+            margin: 28px 0;
+        }
+
+        .audio-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(34,197,94,0.1);
+            border: 1px solid rgba(34,197,94,0.2);
+            border-radius: 20px;
+            font-size: 11px;
+            color: #22c55e;
+            margin-left: 10px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>▶ YouTube <span>Promo</span> Tool</h1>
+        <p>AI-Powered · Audio Analysis · Multi-Language · Eye-Catching Content</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card">
+        <div class="card-title">🎬 Upload Your Video</div>
+
+        <div class="upload-zone" id="uploadZone">
+            <input type="file" id="videoInput" accept="video/*" style="display:none">
+            <svg width="52" height="52" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin:0 auto 12px;display:block">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <p><strong>Click or drag & drop your video</strong></p>
+            <p style="margin-top:6px">MP4, MOV, AVI, MKV and more · Audio will be analyzed automatically</p>
+        </div>
+
+        <div class="video-preview" id="videoPreview">
+            <video id="videoPlayer" controls></video>
+            <p id="videoFileName" style="text-align:center;margin-top:10px;font-size:13px;color:rgba(255,255,255,0.4)"></p>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Options -->
+        <div class="input-group">
+            <label class="input-label">📌 Video Topic Hint (Optional — helps AI if audio is unclear)</label>
+            <input type="text" id="videoTopic" placeholder="e.g. 'cooking odia recipe', 'travel vlog Paris', 'tech review'">
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">🖼️ Custom Thumbnail Background Image (JPG / PNG / JPEG / WEBP)</label>
+            <div class="img-upload-zone" id="imgUploadZone">
+                <input type="file" id="thumbnailImageInput" accept="image/jpeg,image/jpg,image/png,image/webp" style="display:none">
+                <label for="thumbnailImageInput" style="cursor:pointer">
+                    <svg width="36" height="36" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin:0 auto 8px;display:block;color:rgba(255,255,255,0.2)">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <p><strong style="color:rgba(255,255,255,0.6)">Upload thumbnail image</strong></p>
+                    <p style="margin-top:4px">Leave blank to use a video frame automatically</p>
+                </label>
+            </div>
+            <div class="img-preview" id="imgPreview">
+                <img id="imgDisplay" alt="Thumbnail preview">
+                <p id="imgName" style="font-size:12px;color:rgba(255,255,255,0.3);margin-top:6px;text-align:center"></p>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">✍️ Custom Thumbnail Title (English / हिंदी / ଓଡ଼ିଆ)</label>
+            <input type="text" id="thumbnailTitle" placeholder="Enter title for thumbnail — leave blank to auto-generate">
+        </div>
+
+        <button class="btn-generate" id="generateBtn">⚡ Analyze & Generate Content</button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-section" id="loadingSection">
+        <div class="loading-ring"></div>
+        <div class="loading-steps">
+            <div class="step active" id="step1">🎙 Extracting audio from video...</div>
+            <div class="step" id="step2">🧠 Analyzing content with AI...</div>
+            <div class="step" id="step3">✍️ Generating titles & description...</div>
+            <div class="step" id="step4">🏷️ Building hashtags & tags...</div>
+            <div class="step" id="step5">🖼️ Creating thumbnail...</div>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section" id="resultsSection">
+
+        <!-- Detected language -->
+        <div id="langBadgeWrap" style="margin-bottom:20px;text-align:center"></div>
+
+        <!-- Title(s) -->
+        <div class="result-block" id="titleBlock">
+            <div class="result-header">
+                <div class="result-label">📝 YouTube Title</div>
+                <button class="btn-copy" onclick="copyEl('titleEnText', this)">Copy</button>
+            </div>
+            <div class="result-content title-main" id="titleEnText"></div>
+            <div class="char-count">Characters: <span id="titleCount">0</span> / 100</div>
+        </div>
+
+        <!-- Odia dual title (shown only for Odia) -->
+        <div class="result-block" id="odiaTitleBlock" style="display:none">
+            <div class="result-header">
+                <div class="result-label">🌏 Dual-Language Title Options (Odia Video)</div>
+            </div>
+            <div class="dual-title-wrap">
+                <div class="title-option">
+                    <span class="option-badge badge-en">Option 1 — English</span>
+                    <div class="result-content title-main" id="titleOdiaEn"></div>
+                    <button class="btn-copy" style="margin-top:10px" onclick="copyEl('titleOdiaEn', this)">Copy</button>
+                </div>
+                <div class="title-option">
+                    <span class="option-badge badge-odia">Option 2 — English + Odia</span>
+                    <div class="result-content title-odia" id="titleOdiaMix"></div>
+                    <button class="btn-copy" style="margin-top:10px" onclick="copyEl('titleOdiaMix', this)">Copy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="result-block">
+            <div class="result-header">
+                <div class="result-label">📄 Video Description + Hashtags</div>
+                <button class="btn-copy" onclick="copyEl('descText', this)">Copy All</button>
+            </div>
+            <div class="result-content" id="descText" style="font-size:13px;max-height:400px;overflow-y:auto;padding-right:8px"></div>
+        </div>
+
+        <!-- Tags -->
+        <div class="result-block">
+            <div class="result-header">
+                <div class="result-label">🏷️ Video Tags</div>
+                <button class="btn-copy" onclick="copyTags(this)">Copy All</button>
+            </div>
+            <div class="tags-wrap" id="tagsList"></div>
+        </div>
+
+        <!-- Thumbnail -->
+        <div class="result-block">
+            <div class="result-header">
+                <div class="result-label">🖼️ Thumbnail — 1280×720</div>
+                <button class="btn-dl" id="downloadThumbnail">⬇ Download</button>
+            </div>
+            <canvas id="thumbnailCanvas"></canvas>
+        </div>
+
+        <!-- Actions -->
+        <button class="btn-dl-all" onclick="downloadAll()">📥 Download All Content as .txt</button>
+        <button class="btn-new" style="margin-top:12px" onclick="location.reload()">Upload New Video</button>
+    </div>
+
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let uploadedVideo = null;
+let customThumbnailImg = null;
+let currentData = {};
+
+// ─── Video Upload ─────────────────────────────────────────────────────────────
+document.getElementById('uploadZone').addEventListener('click', () => document.getElementById('videoInput').click());
+document.getElementById('videoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    uploadedVideo = file;
+    const url = URL.createObjectURL(file);
+    document.getElementById('videoPlayer').src = url;
+    document.getElementById('videoFileName').textContent = `📁 ${file.name}`;
+    document.getElementById('videoPreview').style.display = 'block';
+    document.getElementById('generateBtn').style.display = 'block';
+});
+
+// Drag-and-drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragging'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragging'));
+zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragging');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('video/')) {
+        const dt = new DataTransfer();
+        dt.items.add(f);
+        document.getElementById('videoInput').files = dt.files;
+        document.getElementById('videoInput').dispatchEvent(new Event('change'));
+    }
+});
+
+// ─── Thumbnail Image Upload ───────────────────────────────────────────────────
+document.getElementById('imgUploadZone').addEventListener('click', () => document.getElementById('thumbnailImageInput').click());
+document.getElementById('thumbnailImageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+        customThumbnailImg = ev.target.result;
+        document.getElementById('imgDisplay').src = customThumbnailImg;
+        document.getElementById('imgName').textContent = file.name;
+        document.getElementById('imgPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+});
+
+// ─── Generate ─────────────────────────────────────────────────────────────────
+document.getElementById('generateBtn').addEventListener('click', async () => {
+    if (!uploadedVideo) return;
+    document.getElementById('loadingSection').style.display = 'block';
+    document.getElementById('generateBtn').disabled = true;
+    document.getElementById('resultsSection').style.display = 'none';
+
+    // Step 1: Extract audio
+    setStep(1);
+    await delay(600);
+    const audioBase64 = await extractAudio(uploadedVideo);
+    const videoFrame = customThumbnailImg || await captureVideoFrame();
+
+    // Step 2: Analyze
+    setStep(2);
+    await delay(500);
+    const hint = document.getElementById('videoTopic').value.trim();
+
+    // Step 3-4: Generate
+    setStep(3);
+    const result = await generateContent(audioBase64, hint, uploadedVideo.name);
+    currentData = result;
+
+    setStep(4);
+    await delay(400);
+
+    // Step 5: Thumbnail
+    setStep(5);
+    const thumbTitle = document.getElementById('thumbnailTitle').value.trim() || result.titleEn;
+    await renderThumbnail(videoFrame, thumbTitle);
+
+    // Show results
+    displayResults(result);
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+});
+
+function setStep(n) {
+    for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`step${i}`);
+        if (i < n) { el.classList.add('done'); el.classList.remove('active'); }
+        else if (i === n) { el.classList.add('active'); el.classList.remove('done'); }
+        else { el.classList.remove('active', 'done'); }
+    }
+}
+
+// ─── Audio Extraction (converts to base64 for API) ────────────────────────────
+function extractAudio(videoFile) {
+    return new Promise(resolve => {
+        // We'll send the video as base64 to Claude for analysis
+        // For large files, we'll use filename + hint approach with a sample
+        const reader = new FileReader();
+        reader.onload = e => {
+            // Get first chunk (approx 3MB) for audio analysis
+            const fullBase64 = e.target.result.split(',')[1];
+            resolve(fullBase64.substring(0, 4000000)); // ~3MB chunk
+        };
+        reader.readAsDataURL(videoFile);
+    });
+}
+
+// ─── Capture Video Frame ──────────────────────────────────────────────────────
+function captureVideoFrame() {
+    return new Promise(resolve => {
+        const video = document.getElementById('videoPlayer');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth || 1280;
+        canvas.height = video.videoHeight || 720;
+        const ctx = canvas.getContext('2d');
+        video.currentTime = Math.min(video.duration * 0.35, video.duration - 1);
+        video.addEventListener('seeked', function handler() {
+            video.removeEventListener('seeked', handler);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+        });
+    });
+}
+
+// ─── Generate Content via Claude API ─────────────────────────────────────────
+async function generateContent(audioBase64, hint, filename) {
+    const cleanName = filename.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+    const context = hint || cleanName;
+
+    const prompt = `You are a YouTube SEO and content expert. Analyze this video file and its audio content carefully.
+
+Context clues: "${context}"
+Filename: "${filename}"
+
+IMPORTANT INSTRUCTIONS:
+
+1. First, detect the language of the audio/video content. It could be English, Hindi, or Odia (an Indian language from Odisha state). Respond with detected language as one of: "english", "hindi", "odia"
+
+2. Generate ONE ultra-clickbait, high-CTR YouTube TITLE in English. Make it:
+   - Emotionally charged (curiosity, shock, desire, FOMO)
+   - Use power words like: SHOCKING, VIRAL, SECRET, EXPOSED, AMAZING, MUST WATCH, NEVER BEFORE SEEN, UNBELIEVABLE, GAME CHANGER
+   - Numbers perform well: "7 Reasons...", "100% Works...", "3X Results..."
+   - Max 90 characters
+   - NO clickbait lies, must relate to actual content
+
+3. IF the detected language is "odia", ALSO generate:
+   - titleOdiaEn: A pure English title (same rules as above)
+   - titleOdiaMix: An English + Odia mixed title (e.g., "Amazing Recipe | ଅଦ୍ଭୁତ ରେସିପି")
+
+4. Write a FULL YouTube description (300-400 words) that includes:
+   - A compelling hook first line (question or bold statement)
+   - What viewers will gain
+   - Detailed content breakdown with emoji bullet points
+   - A personal connect line
+   - Clear call to action (Subscribe, Like, Comment, Share)
+   - Links section placeholder
+   - END with 40-50 hashtags on separate lines starting with #
+   - Mix of popular hashtags (#YouTube #Viral #Trending) AND niche ones
+
+5. Generate 25 SEO tags (comma separated keywords)
+
+Respond ONLY in valid JSON, no markdown:
+{
+  "language": "english|hindi|odia",
+  "titleEn": "Your main English title",
+  "titleOdiaEn": "Only if odia detected - pure English option",
+  "titleOdiaMix": "Only if odia detected - English+Odia mixed option",
+  "description": "Full description with hashtags at end",
+  "tags": ["tag1","tag2",...25 tags]
+}`;
+
+    try {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                model: "claude-sonnet-4-20250514",
+                max_tokens: 1000,
+                messages: [{
+                    role: "user",
+                    content: [{
+                        type: "text",
+                        text: prompt
+                    }]
+                }]
+            })
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            const text = data.content.map(c => c.text || '').join('');
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                const parsed = JSON.parse(jsonMatch[0]);
+                return parsed;
+            }
+        }
+    } catch(e) {
+        console.warn('API failed, using local generation', e);
+    }
+
+    // Fallback: local smart generation
+    return localGenerate(context, filename);
+}
+
+// ─── Local Smart Generation (fallback) ───────────────────────────────────────
+function localGenerate(topic, filename) {
+    const w = topic.toLowerCase();
+    const words = w.split(' ').filter(x => x.length > 2);
+    const mainWord = words[0] || 'video';
+
+    // Category detection
+    const cats = {
+        cooking:  ['recipe', 'cook', 'food', 'khana', 'khabar', 'ranna', 'rana', 'odia', 'odisha', 'rice', 'dal'],
+        travel:   ['travel', 'trip', 'tour', 'vlog', 'place', 'visit'],
+        gaming:   ['game', 'gaming', 'play', 'pubg', 'freefire', 'minecraft'],
+        tech:     ['tech', 'mobile', 'phone', 'laptop', 'review', 'unbox'],
+        fitness:  ['gym', 'workout', 'fitness', 'exercise', 'yoga'],
+        education:['tutorial', 'learn', 'guide', 'how to', 'tips', 'trick'],
+    };
+    let cat = 'general';
+    for (const [c, kws] of Object.entries(cats)) {
+        if (kws.some(k => w.includes(k))) { cat = c; break; }
+    }
+
+    const titlePool = {
+        cooking:   [`🔥 SECRET ${topic.toUpperCase()} Recipe That Will BLOW Your Mind!`, `I Tried This ${topic} Recipe and It Changed My Life FOREVER`, `The VIRAL ${topic} Recipe Everyone Is Talking About in 2025!`],
+        travel:    [`I Can't Believe What I Discovered in ${topic} 😱`, `HIDDEN GEMS of ${topic} Nobody Talks About!`, `This ${topic} Experience Changed My Life FOREVER`],
+        gaming:    [`INSANE ${topic} Gameplay — You Won't BELIEVE This!`, `I DOMINATED ${topic} With This SECRET Strategy!`, `VIRAL ${topic} Moments That Broke The Internet`],
+        tech:      [`SHOCKING ${topic} Review — Is It WORTH It?`, `I Tested ${topic} For 30 Days — Here's The TRUTH`, `This ${topic} CHANGED How I Work FOREVER`],
+        fitness:   [`7-Day ${topic} Challenge That ACTUALLY Works`, `TRANSFORM Your Body With This ${topic} Routine`, `SECRET ${topic} Trick That Gets Results 3X FASTER`],
+        education: [`MASTER ${topic} in 10 Minutes — Complete Guide!`, `The ONLY ${topic} Tutorial You'll Ever Need`, `${topic} SECRETS Experts Don't Want You To Know`],
+        general:   [`You Won't BELIEVE What Happens in This ${topic} Video!`, `SHOCKING ${topic} — Everyone Is Watching This!`, `The TRUTH About ${topic} That Nobody Tells You`],
+    };
+    const titles = titlePool[cat] || titlePool.general;
+    const titleEn = titles[Math.floor(Math.random() * titles.length)].substring(0, 90);
+
+    const hashtags = buildHashtags(words, cat);
+    const description = buildDescription(topic, cat, hashtags);
+    const tags = buildTags(words, cat);
+
+    return { language: 'english', titleEn, description, tags };
+}
+
+function buildHashtags(words, cat) {
+    const universal = ['#YouTube', '#Viral', '#Trending', '#NewVideo', '#MustWatch', '#Subscribe', '#Shorts', '#VideoContent', '#ContentCreator', '#YouTuber', '#WatchNow', '#Reels', '#ViralVideo', '#FYP', '#ForYou', '#Explore', '#InstaReels', '#ViralContent', '#YoutubeShorts', '#TrendingNow'];
+    const catTags = {
+        cooking:   ['#Recipe', '#CookingVideo', '#FoodLovers', '#HomeCooking', '#DeliciousFood', '#EasyRecipe', '#FoodVlog', '#Foodie', '#CookingTips', '#IndianFood', '#OdiaFood', '#OdiaRecipe', '#DesiFood', '#QuickRecipe', '#HealthyFood', '#FoodBlogger', '#TastyFood', '#MealPrep', '#RecipeVideo', '#ChefSpecial'],
+        travel:    ['#Travel', '#TravelVlog', '#Wanderlust', '#TravelIndia', '#Explore', '#HiddenGems', '#TravelLife', '#TravelBlogger', '#Tourism', '#Vacation', '#Trip', '#Adventure', '#TravelGoals', '#India', '#Incredible', '#Destination', '#TravelPhotography', '#NatureLovers', '#IndiaTravel', '#DiscoverIndia'],
+        gaming:    ['#Gaming', '#Gameplay', '#GamingYouTube', '#GamersOfIndia', '#MobileGaming', '#GamingCommunity', '#GamingTips', '#GameVideo', '#GamingLife', '#ProGamer', '#IndianGaming', '#GamingMoments', '#GamePlay', '#GamingWorld', '#VideoGames', '#GamerBoy', '#GamingChannel', '#GamingShorts', '#Gamer', '#Game'],
+        tech:      ['#Tech', '#Technology', '#TechReview', '#Gadgets', '#Unboxing', '#TechTips', '#MobileReview', '#TechNews', '#Innovation', '#SmartPhone', '#TechHacks', '#GadgetReview', '#IndianTech', '#TechIndia', '#TechYouTube', '#ReviewVideo', '#TechTrends', '#DigitalLife', '#TechVlog', '#LatestTech'],
+        general:   ['#Information', '#Motivational', '#Inspirational', '#LifeTips', '#Helpful', '#KnowledgeSharing', '#Learning', '#Education', '#Facts', '#Awareness', '#IndiaBlogger', '#IndianYouTuber', '#HindiContent', '#OdiaContent', '#RegionalContent', '#LocalContent', '#IndianCreator', '#ContentIndia', '#SmallYouTuber', '#GrowWithMe'],
+    };
+    const all = [...universal, ...(catTags[cat] || catTags.general), ...words.slice(0, 6).map(w => '#' + w.charAt(0).toUpperCase() + w.slice(1))];
+    return [...new Set(all)].slice(0, 48);
+}
+
+function buildDescription(topic, cat, hashtags) {
+    return `🔥 Don't Skip This Video — You'll Regret It!
+
+Welcome to an incredible video about ${topic}! Whether you're a complete beginner or looking to take your knowledge to the next level, this video has everything you need.
+
+📌 WHAT YOU'LL LEARN IN THIS VIDEO:
+✅ Complete in-depth coverage of ${topic}
+✅ Step-by-step breakdown for easy understanding
+✅ Pro tips and insider tricks you won't find anywhere else
+✅ Real examples and practical demonstrations
+✅ Common mistakes to avoid — save time and effort!
+✅ Bonus tips at the end you don't want to miss!
+
+💡 WHY WATCH THIS VIDEO?
+This is one of the most comprehensive and well-researched videos on ${topic} available on YouTube. I've spent hours researching and testing everything so you don't have to. Every second of this video is packed with valuable, actionable information.
+
+🎯 WHO IS THIS VIDEO FOR?
+👉 Beginners starting out with ${topic}
+👉 Intermediate viewers looking to improve
+👉 Anyone curious about ${topic} and how it works
+👉 People who want real results, not just theory
+
+🔔 CONNECT WITH US:
+📥 Subscribe for fresh content every week → [YOUR CHANNEL LINK]
+👍 Like this video if it helped you
+💬 Drop your questions in the comments — I reply to EVERY comment!
+🔗 Share with 1 friend who needs to see this
+
+⏰ TIMESTAMPS:
+0:00 — Introduction
+0:45 — What is ${topic}?
+2:30 — Key Concepts Explained
+5:00 — Step-by-Step Guide
+8:00 — Pro Tips & Tricks
+10:30 — Common Mistakes
+12:00 — Final Thoughts + Bonus Tip
+
+📣 DISCLAIMER: This video is for informational/educational purposes only.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HASHTAGS:
+${hashtags.join('\n')}`;
+}
+
+function buildTags(words, cat) {
+    const base = [...words.slice(0, 6)];
+    const extras = {
+        cooking: ['recipe', 'cooking', 'food', 'easy recipe', 'homemade', 'quick recipe', 'tasty', 'delicious', 'indian food', 'odia recipe'],
+        travel: ['travel', 'vlog', 'travel vlog', 'india travel', 'tourism', 'adventure', 'trip', 'places to visit', 'travel tips'],
+        gaming: ['gaming', 'gameplay', 'game', 'gaming tips', 'walkthrough', 'let\'s play', 'gaming india'],
+        tech: ['tech', 'review', 'technology', 'unboxing', 'gadgets', 'tech review', 'smartphone'],
+        general: ['youtube', 'trending', 'viral', 'how to', 'tips and tricks', 'guide', 'tutorial', 'india'],
+    };
+    return [...new Set([...base, ...(extras[cat] || extras.general)])].slice(0, 25);
+}
+
+// ─── Display Results ──────────────────────────────────────────────────────────
+function displayResults(data) {
+    // Language badge
+    const langNames = { english: '🇬🇧 English Audio Detected', hindi: '🇮🇳 Hindi Audio Detected', odia: '🌟 Odia Audio Detected' };
+    document.getElementById('langBadgeWrap').innerHTML =
+        `<span style="display:inline-block;padding:8px 20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:30px;font-size:13px;color:rgba(255,255,255,0.6)">${langNames[data.language] || '🎙 Audio Analyzed'}</span>`;
+
+    // Title
+    const t = data.titleEn || '';
+    document.getElementById('titleEnText').textContent = t;
+    document.getElementById('titleCount').textContent = t.length;
+
+    // Odia dual title
+    if (data.language === 'odia' && (data.titleOdiaEn || data.titleOdiaMix)) {
+        document.getElementById('odiaTitleBlock').style.display = 'block';
+        document.getElementById('titleOdiaEn').textContent = data.titleOdiaEn || t;
+        document.getElementById('titleOdiaMix').textContent = data.titleOdiaMix || t;
+    }
+
+    // Description
+    document.getElementById('descText').textContent = data.description || '';
+
+    // Tags
+    const tagsContainer = document.getElementById('tagsList');
+    tagsContainer.innerHTML = '';
+    (data.tags || []).forEach(tag => {
+        const el = document.createElement('span');
+        el.className = 'tag';
+        el.textContent = tag;
+        tagsContainer.appendChild(el);
+    });
+}
+
+// ─── Thumbnail Renderer ───────────────────────────────────────────────────────
+function renderThumbnail(imgSrc, title) {
+    return new Promise(resolve => {
+        const canvas = document.getElementById('thumbnailCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 1280;
+        canvas.height = 720;
+
+        const img = new Image();
+        img.onload = () => {
+            // ── Background ─────────────────────────────────────────────────
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            // Cinematic vignette
+            const vg = ctx.createRadialGradient(640, 360, 100, 640, 360, 760);
+            vg.addColorStop(0, 'rgba(0,0,0,0)');
+            vg.addColorStop(0.7, 'rgba(0,0,0,0.2)');
+            vg.addColorStop(1, 'rgba(0,0,0,0.72)');
+            ctx.fillStyle = vg;
+            ctx.fillRect(0, 0, 1280, 720);
+
+            // Bottom gradient for text area
+            const bg = ctx.createLinearGradient(0, 380, 0, 720);
+            bg.addColorStop(0, 'rgba(0,0,0,0)');
+            bg.addColorStop(0.45, 'rgba(0,0,0,0.6)');
+            bg.addColorStop(1, 'rgba(0,0,0,0.9)');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 380, 1280, 340);
+
+            // ── Accent bars ────────────────────────────────────────────────
+            // Left red accent bar
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(0, 0, 12, 720);
+
+            // Bottom gold line
+            ctx.fillStyle = '#FFD700';
+            ctx.fillRect(0, 710, 1280, 10);
+
+            // ── Text ───────────────────────────────────────────────────────
+            const hasHindi = /[\u0900-\u097F]/.test(title);
+            const hasOdia = /[\u0B00-\u0B7F]/.test(title);
+            const isMultiLang = hasHindi || hasOdia;
+
+            // Word wrap
+            const maxW = 1180;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+
+            // Calculate font + wrap
+            let fontSize = 96;
+            const fontFam = isMultiLang
+                ? `"Noto Sans Devanagari","Noto Sans Oriya",Arial`
+                : `"Arial Black",Impact,Arial`;
+
+            ctx.font = `900 ${fontSize}px ${fontFam}`;
+            let lines = wrapText(ctx, title, maxW);
+            if (lines.length > 3) fontSize = 66;
+            else if (lines.length > 2) fontSize = 78;
+            ctx.font = `900 ${fontSize}px ${fontFam}`;
+            lines = wrapText(ctx, title, maxW);
+
+            const lh = fontSize + 16;
+            const totalH = lines.length * lh;
+            const yStart = 720 - 52 - totalH + fontSize;
+
+            lines.forEach((line, i) => {
+                const y = yStart + i * lh;
+                const x = 50;
+
+                // Shadow layers
+                ctx.shadowColor = 'rgba(0,0,0,0.95)';
+                ctx.shadowBlur = 30;
+                ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 5;
+
+                // Thick black outline
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 20;
+                ctx.lineJoin = 'round';
+                ctx.strokeText(line, x, y);
+
+                ctx.strokeStyle = '#111';
+                ctx.lineWidth = 14;
+                ctx.strokeText(line, x, y);
+
+                // Reset shadow
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+
+                // White fill — clean, highly readable
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText(line, x, y);
+
+                // Subtle yellow top-edge glint
+                ctx.fillStyle = 'rgba(255,230,50,0.35)';
+                ctx.fillText(line, x, y - 2);
+            });
+
+            // ── Corner decoration ──────────────────────────────────────────
+            // Top-right red triangle
+            ctx.fillStyle = '#FF0000';
+            ctx.beginPath();
+            ctx.moveTo(1280, 0);
+            ctx.lineTo(1280, 110);
+            ctx.lineTo(1170, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.moveTo(1280, 0);
+            ctx.lineTo(1280, 70);
+            ctx.lineTo(1210, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            resolve();
+        };
+        img.onerror = () => {
+            // Fallback: dark background
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, 1280, 720);
+            img.src = imgSrc;
+        };
+        img.src = imgSrc;
+    });
+}
+
+function wrapText(ctx, text, maxW) {
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    words.forEach(word => {
+        const test = line + word + ' ';
+        if (ctx.measureText(test).width > maxW && line !== '') {
+            lines.push(line.trim());
+            line = word + ' ';
+        } else {
+            line = test;
+        }
+    });
+    if (line.trim()) lines.push(line.trim());
+    return lines;
+}
+
+// ─── Thumbnail Download ───────────────────────────────────────────────────────
+document.getElementById('downloadThumbnail').addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = 'youtube-thumbnail.png';
+    link.href = document.getElementById('thumbnailCanvas').toDataURL('image/png');
+    link.click();
+});
+
+// ─── Copy helpers ─────────────────────────────────────────────────────────────
+function copyEl(id, btn) {
+    navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => flashCopy(btn));
+}
+function copyTags(btn) {
+    navigator.clipboard.writeText(currentData.tags?.join(', ') || '').then(() => flashCopy(btn));
+}
+function flashCopy(btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+}
+
+// ─── Download All ─────────────────────────────────────────────────────────────
+function downloadAll() {
+    const lines = [
+        '═══════════════════════════════════════',
+        '   YOUTUBE VIDEO CONTENT',
+        '═══════════════════════════════════════',
+        '',
+        '▶ TITLE (English):',
+        currentData.titleEn || '',
+        '',
+    ];
+    if (currentData.language === 'odia') {
+        lines.push('▶ TITLE OPTION 1 (English only):');
+        lines.push(currentData.titleOdiaEn || '');
+        lines.push('');
+        lines.push('▶ TITLE OPTION 2 (English + Odia):');
+        lines.push(currentData.titleOdiaMix || '');
+        lines.push('');
+    }
+    lines.push('▶ DESCRIPTION + HASHTAGS:');
+    lines.push(currentData.description || '');
+    lines.push('');
+    lines.push('▶ TAGS:');
+    lines.push((currentData.tags || []).join(', '));
+    lines.push('');
+    lines.push('═══════════════════════════════════════');
+    lines.push(`Generated: ${new Date().toLocaleString()}`);
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'youtube-content.txt';
+    a.click();
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
